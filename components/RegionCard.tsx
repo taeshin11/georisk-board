@@ -42,8 +42,9 @@ const sensitivityBadge: Record<string, string> = {
   low: 'bg-green-500/10 text-green-600 ring-1 ring-inset ring-green-500/20',
 }
 
-export default function RegionCard({ region }: { region: Region }) {
+export default function RegionCard({ region, locale }: { region: Region; locale?: string }) {
   const deltaColor = region.delta > 0 ? 'text-red-500' : region.delta < 0 ? 'text-green-500' : 'text-slate-400'
+  const href = locale ? `/${locale}/regions/${region.slug}` : `/regions/${region.slug}`
 
   return (
     <div className="bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 p-6 group">
@@ -89,7 +90,7 @@ export default function RegionCard({ region }: { region: Region }) {
         ))}
       </div>
 
-      <Link href={`/regions/${region.slug}`} className="text-xs text-violet-600 hover:text-violet-800 font-semibold transition-colors">
+      <Link href={href} className="text-xs text-violet-600 hover:text-violet-800 font-semibold transition-colors">
         Full analysis →
       </Link>
     </div>
