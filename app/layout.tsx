@@ -7,35 +7,69 @@ import VisitorCounter from '@/components/VisitorCounter'
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "GeoRisk Board — Geopolitical Risk Dashboard",
-  description: "Track global geopolitical risks, regional conflict scores, and market sensitivity for investors.",
+  title: {
+    default: 'GeoRisk Board | Real-Time Intelligence',
+    template: '%s | GeoRisk Board'
+  },
+  description: 'Geopolitical risk scores, country stability ratings, and political risk analysis for global investors and analysts',
+  keywords: 'geopolitical risk, country risk, political risk, stability index, sovereign risk, country ratings',
+  openGraph: {
+    type: 'website',
+    siteName: 'GeoRisk Board',
+    title: 'GeoRisk Board | Real-Time Intelligence',
+    description: 'Geopolitical risk scores, country stability ratings, and political risk analysis for global investors and analysts',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'GeoRisk Board',
+    description: 'Geopolitical risk scores, country stability ratings, and political risk analysis for global investors and analysts',
+  },
+  verification: {
+    google: 'add-your-google-site-verification-here',
+  },
+  other: {
+    'google-adsense-account': 'ca-pub-add-your-publisher-id-here',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${geistSans.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-gray-950 text-gray-100">
-        <header className="border-b border-gray-800 bg-gray-900">
-          <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-            <Link href="/" className="text-xl font-bold text-white">📊 GeoRisk Board</Link>
-            <nav className="flex gap-4 text-sm">
-              <Link href="/" className="text-gray-300 hover:text-white">Home</Link>
-              <Link href="/regions" className="text-gray-300 hover:text-white">Regions</Link>
-              <Link href="/events" className="text-gray-300 hover:text-white">Events</Link>
-            </nav>
+      <body className="min-h-full flex flex-col bg-slate-50 text-slate-900">
+        <header className="bg-slate-900 text-white sticky top-0 z-50 border-b border-slate-700/50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6">
+            <div className="flex items-center justify-between h-16">
+              <div className="flex items-center gap-3">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-violet-400"></span>
+                </span>
+                <Link href="/" className="text-lg font-bold">GeoRisk Board</Link>
+                <span className="text-xs text-slate-400 border border-slate-700 rounded-full px-2 py-0.5 hidden sm:block">LIVE</span>
+              </div>
+              <nav className="flex gap-1">
+                <Link href="/" className="text-slate-300 hover:text-white hover:bg-slate-700/50 px-3 py-2 rounded-lg text-sm">Home</Link>
+                <Link href="/regions" className="text-slate-300 hover:text-white hover:bg-slate-700/50 px-3 py-2 rounded-lg text-sm">Regions</Link>
+                <Link href="/events" className="text-slate-300 hover:text-white hover:bg-slate-700/50 px-3 py-2 rounded-lg text-sm">Events</Link>
+              </nav>
+            </div>
           </div>
         </header>
-        <main className="flex-1 max-w-7xl mx-auto w-full px-4 py-6">{children}</main>
-        <footer className="border-t border-gray-800 bg-gray-900 py-6 mt-8">
-          <div className="max-w-7xl mx-auto px-4 space-y-3">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              {[1,2,3,4].map(i => (
-                <div key={i} className="h-16 border border-dashed border-gray-700 rounded flex items-center justify-center text-gray-600 text-xs">Ad {i}</div>
-              ))}
+        <main className="flex-1 w-full">{children}</main>
+        <footer className="bg-slate-900 text-slate-400 border-t border-slate-800 mt-auto">
+          <div className="max-w-7xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+              <div className="text-white font-bold">GeoRisk Board</div>
+              <div className="text-xs text-slate-500 mt-1">For informational purposes only. Not financial advice.</div>
             </div>
-            <div className="flex items-center justify-between text-xs text-gray-500 pt-2">
-              <span>© {new Date().getFullYear()} GeoRisk Board. For informational purposes only. Not financial advice.</span>
-              <VisitorCounter />
+            <VisitorCounter />
+          </div>
+          <div className="max-w-7xl mx-auto px-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm border-t border-slate-700 pt-6 mb-4 mt-4">
+              <a href="/about" className="hover:text-white transition-colors">About Us</a>
+              <a href="/faq" className="hover:text-white transition-colors">How to Use &amp; FAQ</a>
+              <a href="/privacy" className="hover:text-white transition-colors">Privacy Policy</a>
+              <a href="/terms" className="hover:text-white transition-colors">Terms of Service</a>
             </div>
           </div>
         </footer>

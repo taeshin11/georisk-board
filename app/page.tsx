@@ -2,70 +2,98 @@ import fs from 'fs'
 import path from 'path'
 import RegionCard from '@/components/RegionCard'
 import RiskBarChart from '@/components/RiskBarChart'
+import Link from 'next/link'
 
 export const metadata = {
-  title: 'GeoRisk Board — Global Geopolitical Risk Dashboard for Investors',
-  description: 'Real-time geopolitical risk scores for 10 world regions. Market sensitivity analysis, conflict tracking, and event feed.',
+  title: 'GeoRisk Board | Real-Time Conflict Intelligence',
+  description: 'Geopolitical risk scores, country stability ratings, and political risk analysis for global investors and analysts',
+  keywords: 'geopolitical risk, country risk, political risk, stability index, sovereign risk, country ratings',
 }
 
 export default function HomePage() {
   const regions = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/data/regions.json'), 'utf8'))
   const events = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/data/events.json'), 'utf8'))
-  const sorted = [...regions].sort((a: any, b: any) => b.risk_score - a.risk_score)
+  const sorted = [...regions].sort((a: { risk_score: number }, b: { risk_score: number }) => b.risk_score - a.risk_score)
+  const avgScore = (regions.reduce((s: number, r: { risk_score: number }) => s + r.risk_score, 0) / regions.length).toFixed(1)
+  const criticalCount = regions.filter((r: { market_sensitivity: string }) => r.market_sensitivity === 'critical').length
+  const highSensitivity = regions.filter((r: { market_sensitivity: string }) => r.market_sensitivity === 'critical' || r.market_sensitivity === 'high').length
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold text-white mb-1">GeoRisk Board</h1>
-        <p className="text-gray-400">Geopolitical risk dashboard for investors. Regional risk scores + market sensitivity. Updated 2026-04-14.</p>
-      </div>
-
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        {[
-          { label: 'Regions Tracked', value: regions.length, color: 'text-blue-400' },
-          { label: 'Critical Market Risk', value: regions.filter((r: any) => r.market_sensitivity === 'critical').length, color: 'text-red-400' },
-          { label: 'Worsening Trend', value: regions.filter((r: any) => r.trend === 'worsening').length, color: 'text-orange-400' },
-          { label: 'Avg Risk Score', value: (regions.reduce((s: number, r: any) => s + r.risk_score, 0) / regions.length).toFixed(1), color: 'text-yellow-400' },
-        ].map(s => (
-          <div key={s.label} className="bg-gray-900 rounded-lg p-4">
-            <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">{s.label}</p>
-            <p className={`text-3xl font-black ${s.color}`}>{s.value}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className="bg-gray-900 rounded-lg p-4">
-        <h2 className="text-lg font-semibold text-white mb-4">Risk Score by Region</h2>
-        <RiskBarChart regions={regions} />
-      </div>
-
-      <div>
-        <h2 className="text-xl font-bold text-white mb-4">Top Risk Regions</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {sorted.map((r: any) => <RegionCard key={r.id} region={r} />)}
-        </div>
-      </div>
-
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-bold text-white">Recent Events</h2>
-          <a href="/events" className="text-sm text-blue-400 hover:underline">All events →</a>
-        </div>
-        <div className="space-y-3">
-          {events.slice(0, 5).map((e: any) => (
-            <div key={e.id} className="bg-gray-900 rounded-lg p-4">
-              <div className="flex flex-wrap items-center gap-2 mb-1">
-                <span className="text-xs text-gray-500">{e.date}</span>
-                <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${e.impact === 'high' ? 'bg-red-900 text-red-200' : e.impact === 'medium' ? 'bg-orange-900 text-orange-200' : 'bg-gray-700 text-gray-300'}`}>
-                  {e.impact}
-                </span>
-                <h3 className="font-semibold text-white">{e.title}</h3>
-              </div>
-              <p className="text-xs text-orange-300 mb-1">Market: {e.market_impact}</p>
-              <p className="text-sm text-gray-300">{e.description}</p>
-              <a href={e.source_url} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-400 hover:underline">Source: {e.source}</a>
+    <div>
+      {/* Hero */}
+      <section className="bg-gradient-to-br from-slate-900 via-violet-950/30 to-slate-900 text-white py-12 px-4">
+        <div className="max-w-7xl mx-auto">
+          <p className="text-violet-400 text-xs font-mono uppercase tracking-widest mb-3">◈ GEOPOLITICAL INTELLIGENCE</p>
+          <div className="flex flex-col lg:flex-row lg:items-end gap-8">
+            <div className="flex-1">
+              <h1 className="text-5xl font-extrabold mb-4">GeoRisk <span className="text-violet-400">Board</span></h1>
+              <p className="text-slate-300 text-lg max-w-2xl">Regional risk scores, market sensitivity, and key event feeds for investors and analysts.</p>
             </div>
-          ))}
+            <div className="flex flex-wrap gap-3">
+              <div className="bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-center">
+                <div className="text-3xl font-black text-violet-400">{regions.length}</div>
+                <div className="text-xs text-slate-400 mt-1">Regions Tracked</div>
+              </div>
+              <div className="bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-center">
+                <div className="text-3xl font-black text-yellow-400">{avgScore}</div>
+                <div className="text-xs text-slate-400 mt-1">Avg Risk Score</div>
+              </div>
+              <div className="bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-center">
+                <div className="text-3xl font-black text-red-400">{criticalCount}</div>
+                <div className="text-xs text-slate-400 mt-1">Critical Markets</div>
+              </div>
+              <div className="bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-center">
+                <div className="text-3xl font-black text-orange-400">{highSensitivity}</div>
+                <div className="text-xs text-slate-400 mt-1">High Sensitivity</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="max-w-7xl mx-auto px-4 py-10 space-y-10">
+        {/* Risk Chart */}
+        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+          <h2 className="text-lg font-bold text-slate-900 mb-4">Risk Score by Region</h2>
+          <RiskBarChart regions={regions} />
+        </div>
+
+        {/* Region Cards */}
+        <div>
+          <h2 className="text-xl font-bold text-slate-900 mb-5">Top Risk Regions</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {sorted.map((r: { id: string; name: string; slug: string; risk_score: number; prev_score: number; delta: number; trend: string; market_sensitivity: string; key_risk: string; main_conflict: string; affected_markets: string[]; last_updated: string }) => (
+              <RegionCard key={r.id} region={r} />
+            ))}
+          </div>
+        </div>
+
+        {/* Recent Events */}
+        <div>
+          <div className="flex items-center justify-between mb-5">
+            <h2 className="text-xl font-bold text-slate-900">Recent Events</h2>
+            <Link href="/events" className="text-violet-600 hover:text-violet-800 text-sm font-medium">All events →</Link>
+          </div>
+          <div className="space-y-3">
+            {events.slice(0, 5).map((e: { id: string; date: string; title: string; description: string; impact: string; market_impact: string; source: string; source_url: string }) => (
+              <div key={e.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 hover:shadow-md transition-shadow">
+                <div className="flex flex-wrap items-center gap-2 mb-2">
+                  <span className="text-xs text-slate-400 font-mono">{e.date}</span>
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
+                    e.impact === 'high' ? 'bg-red-500/10 text-red-600 ring-1 ring-inset ring-red-500/20' :
+                    e.impact === 'medium' ? 'bg-orange-500/10 text-orange-600 ring-1 ring-inset ring-orange-500/20' :
+                    'bg-slate-500/10 text-slate-600 ring-1 ring-inset ring-slate-500/20'
+                  }`}>
+                    {e.impact}
+                  </span>
+                  <h3 className="font-semibold text-slate-900">{e.title}</h3>
+                </div>
+                <p className="text-xs text-violet-600 font-medium mb-2">Market: {e.market_impact}</p>
+                <p className="text-sm text-slate-600 leading-relaxed">{e.description}</p>
+                <a href={e.source_url} target="_blank" rel="noopener noreferrer" className="text-xs text-slate-400 hover:text-violet-600 mt-2 inline-block">Source: {e.source} ↗</a>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

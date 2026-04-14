@@ -15,52 +15,81 @@ interface Region {
   last_updated: string
 }
 
-function getRiskColor(score: number) {
-  if (score >= 8) return { border: 'border-red-700', bg: 'bg-red-950/20', score: 'text-red-400', badge: 'bg-red-900 text-red-200' }
-  if (score >= 6) return { border: 'border-orange-700', bg: 'bg-orange-950/20', score: 'text-orange-400', badge: 'bg-orange-900 text-orange-200' }
-  if (score >= 4) return { border: 'border-yellow-700', bg: 'bg-yellow-950/20', score: 'text-yellow-400', badge: 'bg-yellow-900 text-yellow-200' }
-  return { border: 'border-green-700', bg: 'bg-green-950/20', score: 'text-green-400', badge: 'bg-green-900 text-green-200' }
+function scoreColor(score: number) {
+  if (score > 8) return 'text-red-600'
+  if (score > 6) return 'text-orange-500'
+  if (score > 4) return 'text-yellow-600'
+  return 'text-green-600'
 }
 
-const sensitivityColors: Record<string, string> = {
-  critical: 'bg-red-800 text-red-200',
-  high: 'bg-orange-800 text-orange-200',
-  medium: 'bg-yellow-800 text-yellow-200',
-  low: 'bg-green-800 text-green-200',
+function riskGradient(score: number) {
+  if (score > 8) return 'from-red-400 to-red-500'
+  if (score > 6) return 'from-orange-400 to-orange-500'
+  if (score > 4) return 'from-yellow-400 to-yellow-500'
+  return 'from-green-400 to-green-500'
+}
+
+const trendColors: Record<string, string> = {
+  worsening: 'text-red-600',
+  stable: 'text-slate-600',
+  improving: 'text-green-600',
+}
+
+const sensitivityBadge: Record<string, string> = {
+  critical: 'bg-red-500/10 text-red-600 ring-1 ring-inset ring-red-500/20',
+  high: 'bg-orange-500/10 text-orange-600 ring-1 ring-inset ring-orange-500/20',
+  medium: 'bg-yellow-500/10 text-yellow-700 ring-1 ring-inset ring-yellow-500/20',
+  low: 'bg-green-500/10 text-green-600 ring-1 ring-inset ring-green-500/20',
 }
 
 export default function RegionCard({ region }: { region: Region }) {
-  const colors = getRiskColor(region.risk_score)
-  const trendArrow = region.delta > 0 ? '▲' : region.delta < 0 ? '▼' : '→'
-  const trendColor = region.delta > 0 ? 'text-red-400' : region.delta < 0 ? 'text-green-400' : 'text-gray-400'
+  const deltaColor = region.delta > 0 ? 'text-red-500' : region.delta < 0 ? 'text-green-500' : 'text-slate-400'
 
   return (
-    <div className={`rounded-lg border ${colors.border} ${colors.bg} p-5 hover:opacity-90 transition-opacity`}>
-      <div className="flex items-start justify-between mb-3">
+    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 p-6 group">
+      {/* Score prominence */}
+      <div className="flex items-start justify-between mb-4">
         <div>
-          <h3 className="font-bold text-white text-lg">{region.name}</h3>
-          <p className="text-xs text-gray-400 mt-0.5">{region.main_conflict}</p>
+          <h3 className="font-black text-slate-900 text-lg group-hover:text-violet-700 transition-colors">{region.name}</h3>
+          <p className="text-slate-500 text-sm mt-0.5 line-clamp-1">{region.key_risk}</p>
         </div>
-        <div className="text-right">
-          <p className={`text-4xl font-black ${colors.score}`}>{region.risk_score.toFixed(1)}</p>
-          <p className={`text-sm font-bold ${trendColor}`}>{trendArrow} {Math.abs(region.delta).toFixed(1)}</p>
+        <div className="text-right flex-shrink-0 ml-3">
+          <div className={`text-4xl font-black ${scoreColor(region.risk_score)}`}>{region.risk_score.toFixed(1)}</div>
+          <div className={`text-xs font-bold mt-0.5 flex items-center gap-0.5 justify-end ${deltaColor}`}>
+            {region.delta > 0 ? '↑' : region.delta < 0 ? '↓' : '→'} {Math.abs(region.delta).toFixed(1)}
+          </div>
         </div>
       </div>
-      <div className="flex flex-wrap gap-2 mb-3">
-        <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${sensitivityColors[region.market_sensitivity] || 'bg-gray-700 text-gray-300'}`}>
-          Market: {region.market_sensitivity}
-        </span>
-        <span className={`text-xs px-2 py-0.5 rounded-full ${region.trend === 'worsening' ? 'bg-red-900 text-red-200' : 'bg-gray-700 text-gray-300'}`}>
-          {region.trend}
-        </span>
+
+      <div className="grid grid-cols-2 gap-2 mb-4">
+        <div className="bg-slate-50 rounded-lg px-3 py-2 text-center">
+          <div className="text-xs text-slate-500">Trend</div>
+          <div className={`text-sm font-bold mt-0.5 capitalize ${trendColors[region.trend] ?? 'text-slate-600'}`}>{region.trend}</div>
+        </div>
+        <div className="bg-slate-50 rounded-lg px-3 py-2 text-center">
+          <div className="text-xs text-slate-500">Market Sensitivity</div>
+          <div className="mt-1">
+            <span className={`text-xs font-semibold px-2 py-0.5 rounded-full capitalize ${sensitivityBadge[region.market_sensitivity] ?? 'bg-slate-100 text-slate-600'}`}>
+              {region.market_sensitivity}
+            </span>
+          </div>
+        </div>
       </div>
-      <p className="text-xs text-gray-300 mb-2">{region.key_risk}</p>
-      <div className="flex flex-wrap gap-1 mb-3">
-        {region.affected_markets.slice(0,3).map(m => (
-          <span key={m} className="text-xs bg-gray-800 text-gray-400 px-2 py-0.5 rounded">{m}</span>
+
+      {/* Risk score bar */}
+      <div className="mb-4">
+        <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div className={`h-full rounded-full bg-gradient-to-r ${riskGradient(region.risk_score)}`} style={{ width: `${region.risk_score * 10}%` }}></div>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-1 mb-4">
+        {region.affected_markets.slice(0, 3).map(m => (
+          <span key={m} className="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full border border-slate-200">{m}</span>
         ))}
       </div>
-      <Link href={`/regions/${region.slug}`} className="text-xs text-blue-400 hover:underline">
+
+      <Link href={`/regions/${region.slug}`} className="text-xs text-violet-600 hover:text-violet-800 font-semibold transition-colors">
         Full analysis →
       </Link>
     </div>
