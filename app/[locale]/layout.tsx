@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import VisitorCounter from '@/components/VisitorCounter'
 import { FeedbackButton } from '@/components/FeedbackButton'
+import AdMobileSticky from '@/components/ads/AdMobileSticky'
 
 export function generateStaticParams() {
   return routing.locales.map(locale => ({ locale }))
@@ -62,6 +63,7 @@ export default async function LocaleLayout({
           </div>
         </div>
       </footer>
+      <AdMobileSticky />
       <FeedbackButton siteName="GeoRisk Board" siteUrl="https://georisk-board.vercel.app" />
     </NextIntlClientProvider>
   )
